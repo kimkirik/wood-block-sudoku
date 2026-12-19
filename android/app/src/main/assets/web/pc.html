@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2c190d" />
+    <title>우드 블럭 스도쿠 — PC 큰 화면 버전</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <script type="module" crossorigin src="./assets/pc-qsBk8GUB.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/app-gDo7dtrI.js">
+    <link rel="stylesheet" crossorigin href="./assets/app-D_gR9nj9.css">
+  </head>
+  <body class="mode-pc">
+    <div class="pc-shell">
+      <header class="pc-topbar">
+        <div class="pc-title-group">
+          <h1>🪵 우드 블럭 스도쿠</h1>
+          <span class="pc-badge">PC 큰 화면 버전</span>
+          <a href="./index.html" class="pc-mode-link">📱 스마트폰 화면으로 보기</a>
+        </div>
+        <div class="pc-top-buttons">
+          <button type="button" id="btn-sound" class="wood-btn" aria-pressed="true">🔊 소리 켜짐</button>
+          <button type="button" id="btn-ranking" class="wood-btn btn-gold">🏆 온라인 랭킹</button>
+        </div>
+      </header>
+
+      <main class="pc-main">
+        <section class="pc-board-column" aria-label="9x9 우드 보드">
+          <div id="board-frame" class="board-frame">
+            <div id="board-grid" class="board-grid" role="grid" aria-label="9x9 퍼즐 보드"></div>
+          </div>
+          <div id="pc-guide-strip" class="pc-guide-strip">
+            💡 마우스로 블럭을 끌어다 놓거나, 블럭을 클릭한 뒤 보드 위 원하는 칸을 클릭해 놓으세요!
+          </div>
+        </section>
+
+        <aside class="pc-side-column" aria-label="점수 및 대기 블럭">
+          <section class="pc-scores" aria-label="점수 현황">
+            <div class="score-card">
+              <span class="score-label">현재 점수</span>
+              <strong id="score-val" class="score-value">0</strong>
+            </div>
+            <div class="score-card">
+              <span class="score-label">최고 점수</span>
+              <strong id="best-val" class="score-value highlight">0</strong>
+            </div>
+          </section>
+
+          <section class="pc-tray-panel" aria-label="대기 블럭 3개">
+            <div class="pc-tray-title">
+              <span>🧩 대기 블럭 (3개)</span>
+              <span class="pc-tray-sub">드래그 또는 클릭해서 배치</span>
+            </div>
+            <div class="pc-tray-list">
+              <div id="tray-0" class="tray-slot" role="button" tabindex="0" aria-label="대기 블럭 1"></div>
+              <div id="tray-1" class="tray-slot" role="button" tabindex="0" aria-label="대기 블럭 2"></div>
+              <div id="tray-2" class="tray-slot" role="button" tabindex="0" aria-label="대기 블럭 3"></div>
+            </div>
+          </section>
+
+          <section class="pc-actions" aria-label="게임 기능 버튼">
+            <button type="button" id="btn-chance" class="wood-btn btn-green">🔄 새 블럭 바꾸기 (2/2)</button>
+            <button type="button" id="btn-new-game" class="wood-btn">✨ 새 게임</button>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <!-- 이펙트 & 플로팅 요소 -->
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+    <div id="drag-ghost" aria-hidden="true"></div>
+    <div id="praise-popup" class="praise-popup" role="status" aria-live="polite"></div>
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+    <!-- 게임 종료 & 온라인 랭킹 등록 모달 -->
+    <div id="modal-gameover" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="go-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="go-title" class="modal-title">🪵 게임 종료</h2>
+          <button type="button" id="go-close-btn" class="modal-close" aria-label="닫기">✕</button>
+        </div>
+        <p style="margin:0 0 10px;color:#f5d8a8;font-size:18px;font-weight:700;">
+          수고하셨습니다! 닉네임을 남기고 온라인 랭킹에 도전해 보세요.
+        </p>
+        <div class="gameover-summary">
+          <div class="summary-box main">
+            <div class="label">최종 점수</div>
+            <div id="go-score" class="val">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">클리어</div>
+            <div id="go-lines" class="val">0줄</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">최대 콤보</div>
+            <div id="go-combo" class="val">0콤보</div>
+          </div>
+        </div>
+
+        <form id="rank-save-form" class="rank-save-form">
+          <div class="rank-save-row">
+            <input
+              id="rank-name-input"
+              class="rank-input"
+              type="text"
+              maxlength="16"
+              placeholder="닉네임 입력 (최대 16자)"
+              autocomplete="nickname"
+              required
+            />
+            <button type="submit" id="rank-submit-btn" class="wood-btn btn-gold">랭킹 등록</button>
+          </div>
+          <p id="rank-error-msg" class="rank-error-msg" role="alert"></p>
+        </form>
+        <div id="rank-saved-msg" class="rank-status-msg" style="display:none;" role="status"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="go-new-btn" class="wood-btn btn-green">✨ 새 게임</button>
+          <button type="button" id="go-rank-btn" class="wood-btn btn-gold">🏆 랭킹 보기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 온라인 랭킹보드 모달 -->
+    <div id="modal-ranking" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="ranking-title" class="modal-title">🏆 실시간 온라인 랭킹 TOP 100</h2>
+          <button type="button" id="ranking-close-btn" class="modal-close" aria-label="닫기">✕</button>
+        </div>
+        <div id="ranking-body" class="ranking-table-wrap"></div>
+        <div class="modal-actions">
+          <button type="button" id="ranking-refresh-btn" class="wood-btn">🔄 새로고침</button>
+          <button type="button" class="wood-btn btn-gold" onclick="document.getElementById('modal-ranking').classList.remove('open')">닫기</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "wood-block-sudoku-rank-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wood-block-sudoku-rank",
+      "database_id": "a1bd56a9-f994-43bb-9f4e-28c18028964d"
+    }
+  ]
+}

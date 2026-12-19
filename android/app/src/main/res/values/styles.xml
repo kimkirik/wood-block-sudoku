@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.WoodSudoku" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#2c190d</item>
+        <item name="android:statusBarColor">#2c190d</item>
+        <item name="android:navigationBarColor">#1e1007</item>
+    </style>
+</resources>
